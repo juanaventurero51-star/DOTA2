@@ -1,48 +1,39 @@
 
-# ===== OPTIMIZACIÓN SEGURA DOTA 2D 3.3 =====
+# ===== DOTA 2D 3.3 - PARCHE SEGURO =====
 
 def replace_once(old, new):
     global html
     if old not in html:
-        print("No encontrado:", old[:60])
-        return
+        print("No encontrado (se omite):", old[:60])
+        return False
+
     html = html.replace(old, new, 1)
+    print("Cambio aplicado:", old[:45])
+    return True
 
-# Evitar bucles de animación duplicados
-replace_once(
-    "let heroId=0,botId=0;",
-    "let heroId=0,botId=0,rafId=0;"
-)
 
+# 1. Evitar que se creen varios bucles de animación
+if "let heroId=0,botId=0;" in html:
+    replace_once(
+        "let heroId=0,botId=0;",
+        "let heroId=0,botId=0,rafId=0;"
+    )
+
+# 2. Cancelar la animación al volver al menú
 replace_once(
     "function backToMenu(){running=false;",
     "function backToMenu(){running=false;if(rafId)cancelAnimationFrame(rafId);"
 )
 
+# 3. Cancelar la animación al reiniciar
 replace_once(
     "function restart(){running=false;",
     "function restart(){running=false;if(rafId)cancelAnimationFrame(rafId);"
 )
 
-replace_once(
-    "lastTime=performance.now();updateHUD();requestAnimationFrame(loop);",
-    "if(rafId)cancelAnimationFrame(rafId);lastTime=performance.now();updateHUD();rafId=requestAnimationFrame(loop);"
-)
+# 4. No modificar árboles, rocas ni gráficos.
+# 5. No modificar botones, menú, héroes ni habilidades.
+# 6. No modificar el sistema de movimiento ni los proyectiles.
 
-replace_once(
-    "if(running&&!finished)requestAnimationFrame(loop)",
-    "if(running&&!finished)rafId=requestAnimationFrame(loop)"
-)
-
-# Eliminar minions muertos y limitar acumulación
-replace_once(
-    "shots.forEach(s=>{",
-    "minions=minions.filter(m=>m.hp>0);if(minions.length>80)minions=minions.slice(-80);shots.forEach(s=>{"
-)
-
-replace_once(
-    "if(spawnTimer>=17){spawnTimer=0;for(let i=0;i<2;i++){",
-    "if(spawnTimer>=17){spawnTimer=0;for(let i=0;i<2&&minions.length<76;i++){"
-)
-
-print("Optimizaciones seguras aplicadas.")
+print("Parche seguro terminado.")
+print("El diseño original se ha conservado.")
