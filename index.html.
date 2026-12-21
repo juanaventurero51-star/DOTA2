@@ -1,0 +1,20 @@
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Proyecto Dota 2D</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #18251d;
+    }
+  </style>
+</head>
+<body>
+<script>
+  // Aquí pegas el código del juego
+  // quitando el javascript: del principio.
+</script>
+</body>
+</html>
