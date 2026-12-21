@@ -4,32 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DOTA 2D - Version 3.0</title>
+<title>DOTA 2D - Version 3.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101719;color:white;font-family:Arial;text-align:center}
 button{background:#293c35;color:white;border:2px solid #a68b56;border-radius:7px;padding:10px 14px;margin:4px;cursor:pointer}
 button:hover{background:#665333}
-button:disabled{opacity:.4;cursor:not-allowed}
+button:disabled{opacity:.4}
 h1{color:#e5c27b;letter-spacing:5px}
 .small{font-size:12px;color:#ccc}
 .screen{max-width:1000px;margin:15px auto;padding:15px}
-#mainMenu{
-min-height:650px;max-width:1100px;margin:15px auto;padding:20px;
-border:3px solid #66503a;border-radius:12px;
-background:
-radial-gradient(ellipse at 75% 20%,rgba(255,75,25,.75),transparent 35%),
-radial-gradient(ellipse at 20% 35%,rgba(105,35,60,.8),transparent 45%),
-linear-gradient(180deg,#201a28 0%,#592b30 48%,#171c20 100%);
-position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px
-}
-#mainMenu:before,#mainMenu:after{
-content:"";position:absolute;top:0;width:180px;height:100%;
-background:linear-gradient(180deg,transparent,#a51e24 30%,#3b171c 80%,transparent);
-opacity:.35;transform:skew(-20deg);pointer-events:none
-}
-#mainMenu:before{left:-100px}
-#mainMenu:after{right:-100px}
+#mainMenu{min-height:650px;max-width:1100px;margin:15px auto;padding:20px;border:3px solid #66503a;border-radius:12px;background:radial-gradient(ellipse at 75% 20%,rgba(255,75,25,.75),transparent 35%),radial-gradient(ellipse at 20% 35%,rgba(105,35,60,.8),transparent 45%),linear-gradient(180deg,#201a28 0%,#592b30 48%,#171c20 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+#mainMenu:before,#mainMenu:after{content:"";position:absolute;top:0;width:180px;height:100%;background:linear-gradient(180deg,transparent,#a51e24 30%,#3b171c 80%,transparent);opacity:.35;transform:skew(-20deg);pointer-events:none}
+#mainMenu:before{left:-100px}#mainMenu:after{right:-100px}
 .logo{display:flex;align-items:center;gap:12px;z-index:1}
 .logo h1{font-size:35px;margin:0;color:#f1ce8a;text-shadow:2px 3px #241616}
 .logoMark{width:43px;height:43px;background:#c32929;border:3px solid #261b1b;position:relative;transform:rotate(-5deg)}
@@ -38,7 +25,7 @@ opacity:.35;transform:skew(-20deg);pointer-events:none
 .menuButtons button{font-size:24px;padding:17px;background:linear-gradient(#a8322e,#681c20);border:3px solid #b58b5c;color:#ffe0a2;font-weight:bold;letter-spacing:2px}
 .menuButtons button+button{background:linear-gradient(#45414a,#24242c)}
 .menuSubtitle{z-index:1;color:#e8c99a;letter-spacing:3px}
-#heroMenu{display:none}
+#heroMenu,#tutorialMenu,#settingsMenu{display:none}
 #heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
 .heroCard{background:#202d29;border:2px solid #75633f;border-radius:10px;padding:12px}
 .heroCard button{width:100%}
@@ -47,43 +34,75 @@ opacity:.35;transform:skew(-20deg);pointer-events:none
 #hud{background:#1b2925;padding:8px;margin:5px;border:1px solid #75633f;border-radius:8px}
 #stats{color:#e9d39c;font-size:14px;margin:5px;min-height:20px}
 canvas{display:block;width:100%;height:auto;background:#395c38;border:3px solid #786744;cursor:crosshair}
-#controls{padding:8px}
 #shop{display:none;background:#1b2925;padding:8px}
 #result{display:none;background:#202d29;border:2px solid #d5b66e;padding:25px;margin:20px auto;max-width:500px}
+.panel{max-width:850px;margin:20px auto;background:#202d29;border:2px solid #75633f;border-radius:10px;padding:20px}
+.panel h2{color:#e5c27b}
+.panel button{min-width:110px}
+.settingRow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #555;padding:9px;text-align:left}
+.settingRow input{max-width:150px}
+#message{color:#f2d18c;min-height:22px}
 </style>
 </head>
 <body>
 
 <div id="mainMenu">
-  <div class="logo">
-    <h1>DOTA 2D</h1>
-    <div class="logoMark"></div>
-  </div>
+  <div class="logo"><h1>DOTA 2D</h1><div class="logoMark"></div></div>
   <div class="menuSubtitle">THE BATTLE BEGINS</div>
   <div class="menuButtons">
     <button onclick="showHeroSelection()">JUGAR</button>
     <button onclick="showHeroes()">VER HÉROES</button>
+    <button onclick="showTutorial()">TUTORIAL</button>
   </div>
-  <p class="small" style="z-index:1">ARENA DE BATALLA · VERSIÓN 3.0</p>
+  <p class="small" style="z-index:1">ARENA DE BATALLA · VERSIÓN 3.1</p>
 </div>
 
 <div id="heroMenu" class="screen">
-  <h1>ELIGE TU HÉROE</h1>
+  <h1 id="heroTitle">ELIGE TU HÉROE</h1>
   <p>Selecciona un personaje para comenzar la partida.</p>
   <div id="heroes"></div>
   <button onclick="backToMenu()">VOLVER AL MENÚ</button>
+</div>
+
+<div id="tutorialMenu" class="screen">
+  <div class="panel">
+    <h1>TUTORIAL</h1>
+    <h2>¿CÓMO SE JUEGA?</h2>
+    <p>🖱️ Clic derecho: mueve a tu héroe hacia el punto elegido.</p>
+    <p>⚔️ Clic izquierdo: lanza un ataque hacia el cursor.</p>
+    <p>Q, W, E: selecciona una habilidad y haz clic izquierdo para lanzarla.</p>
+    <p>Espacio: centra la cámara en tu héroe.</p>
+    <p>Derrota enemigos para conseguir oro y subir de nivel.</p>
+    <p>Destruye las torres enemigas y ayuda a tu equipo.</p>
+    <h2>APRENDE SOBRE LOS HÉROES</h2>
+    <div id="tutorialHeroes"></div>
+    <button onclick="backToMenu()">VOLVER AL MENÚ</button>
+  </div>
+</div>
+
+<div id="settingsMenu" class="screen">
+  <div class="panel">
+    <h1>CONTROLES</h1>
+    <p>Configura tus teclas. Pulsa un botón y después la tecla que quieras utilizar.</p>
+    <div id="keySettings"></div>
+    <p><label><input type="checkbox" id="quickcast"> Lanzamiento rápido (Quickcast)</label></p>
+    <button onclick="saveSettings()">GUARDAR</button>
+    <button onclick="resetSettings()">RESTAURAR VALORES</button>
+    <button onclick="backToMenu()">VOLVER</button>
+  </div>
 </div>
 
 <div id="gameArea">
   <div id="hud">
     <div id="stats">Preparando partida...</div>
     <div>
-      <button onclick="useAbility('q')">Q · Habilidad</button>
-      <button onclick="useAbility('w')">W · Habilidad</button>
-      <button onclick="useAbility('e')">E · Habilidad</button>
+      <button onclick="selectAbility('q')">Q · Habilidad</button>
+      <button onclick="selectAbility('w')">W · Habilidad</button>
+      <button onclick="selectAbility('e')">E · Habilidad</button>
       <button onclick="toggleShop()">TIENDA</button>
       <button onclick="restart()">CAMBIAR HÉROE</button>
     </div>
+    <div id="message"></div>
     <div id="shop">
       <b>TIENDA · 50 ORO CADA OBJETO</b><br>
       <button onclick="buy('sword')">⚔️ Espada +10 daño</button>
@@ -93,13 +112,10 @@ canvas{display:block;width:100%;height:auto;background:#395c38;border:3px solid 
     </div>
     <div id="inventory">Inventario: vacío</div>
     <div class="small">
-      Mover: WASD o flechas · Atacar: clic izquierdo o ESPACIO
-      <br>INVOKER: QQQ / WWW / EEE y R para lanzar · JUANAVENT: Q + W + E para su definitiva
+      Movimiento: clic derecho · Ataque: clic izquierdo · Habilidades: Q/W/E + clic izquierdo · Cámara: ESPACIO
     </div>
   </div>
-
   <canvas id="game" width="1000" height="600"></canvas>
-
   <div id="result">
     <h2 id="resultTitle">PARTIDA TERMINADA</h2>
     <p id="resultText"></p>
@@ -120,23 +136,26 @@ const heroes=[
 {name:"SPIDER",color:"#c92c35",hp:150,damage:29,speed:3.7,role:"Ágil"},
 {name:"SNIPER",color:"#c2a66c",hp:135,damage:38,speed:2.8,role:"Francotirador"},
 {name:"INVOKER",color:"#e5d7b2",hp:140,damage:25,speed:2.9,role:"Hechicero"},
-{name:"JUANAVENT",color:"#e52c2c",hp:180,damage:45,speed:3.2,role:"Edición única"}
+{name:"JUANAVENT",color:"#e52c2c",hp:180,damage:45,speed:3.2,role:"Edición única"},
+{name:"MALAKOR",color:"#30203e",hp:175,damage:37,speed:3,role:"Señor de las sombras"},
+{name:"EL TERMINATOR",color:"#8c9a9c",hp:260,damage:34,speed:2.7,role:"Gigante transformable"}
 ];
 
-let player=null,enemies=[],minions=[],shots=[],effects=[],trees=[],rocks=[];
+let player=null,enemies=[],minions=[],shots=[],effects=[],trees=[],rocks=[],towers=[];
 let keys={},camera={x:0,y:0},target=null;
 let running=false,finished=false,elapsed=0,lastTime=0;
-let gold=100,xp=0,level=1,nextXP=100;
-let weather="Soleado",weatherTimer=0;
-let attackTimer=0,spawnTimer=0;
-let inventory=[],kills=0;
+let gold=100,level=1,kills=0,nextKills=1;
+let weather="Soleado",weatherTimer=0,attackTimer=0,spawnTimer=0;
+let inventory=[],selectedAbility=null;
 let invokerCombo=[],invokerSpell="",invokerCooldown=0;
-let ultimateSequence=[],ultimateTimer=0,ultimateCooldown=0;
+let ultimateSequence=[],ultimateCooldown=0;
+let terminatorTime=0;
 let messageTimer=0;
+let settings={q:"q",w:"w",e:"e",r:"r",space:" "};
+let waitingKey=null;
 
-function rand(min,max){return min+Math.random()*(max-min)}
+function rand(a,b){return a+Math.random()*(b-a)}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-
 function makeWorld(){
 trees=[];rocks=[];
 for(let i=0;i<150;i++)trees.push({x:rand(40,WORLD.w-40),y:rand(40,WORLD.h-40),s:rand(17,30)});
@@ -148,505 +167,349 @@ const heroContainer=document.getElementById("heroes");
 heroes.forEach((h,i)=>{
 let card=document.createElement("div");
 card.className="heroCard";
-card.innerHTML=`
-<h3>${h.name}</h3>
-<div style="font-size:35px;color:${h.color}">●</div>
-<p class="small">${h.role}</p>
-${h.name==="JUANAVENT"?'<p class="unique">★ EDICIÓN ÚNICA ★</p>':''}
-<button onclick="startGame(${i})">ELEGIR HÉROE</button>`;
+card.innerHTML=`<h3>${h.name}</h3><div style="font-size:35px;color:${h.color}">●</div><p class="small">${h.role}</p>${h.name==="JUANAVENT"?'<p class="unique">★ EDICIÓN ÚNICA ★</p>':''}<button onclick="startGame(${i})">ELEGIR HÉROE</button>`;
 heroContainer.appendChild(card);
 });
+document.getElementById("tutorialHeroes").innerHTML=heroes.map(h=>`<p><b>${h.name}</b>: ${h.role}. Vida: ${h.hp}. Daño: ${h.damage}. Velocidad: ${h.speed}.</p>`).join("");
 
+function hideScreens(){
+["mainMenu","heroMenu","tutorialMenu","settingsMenu","gameArea"].forEach(id=>document.getElementById(id).style.display="none");
+}
 function showHeroSelection(){
-document.getElementById("mainMenu").style.display="none";
-document.getElementById("heroMenu").style.display="block";
+hideScreens();document.getElementById("heroMenu").style.display="block";
+document.getElementById("heroTitle").textContent="ELIGE TU HÉROE";
 }
 function showHeroes(){
-showHeroSelection();
+hideScreens();document.getElementById("heroMenu").style.display="block";
+document.getElementById("heroTitle").textContent="VER HÉROES";
+}
+function showTutorial(){
+hideScreens();document.getElementById("tutorialMenu").style.display="block";
 }
 function backToMenu(){
-document.getElementById("heroMenu").style.display="none";
-document.getElementById("mainMenu").style.display="flex";
+hideScreens();document.getElementById("mainMenu").style.display="flex";
 }
+function showSettings(){
+hideScreens();document.getElementById("settingsMenu").style.display="block";
+}
+function buildSettings(){
+let div=document.getElementById("keySettings");
+div.innerHTML="";
+for(let key of ["q","w","e","r","space"]){
+let row=document.createElement("div");row.className="settingRow";
+row.innerHTML=`<span>${key==="space"?"Centrar cámara": "Habilidad "+key.toUpperCase()}</span><button onclick="changeKey('${key}')">${settings[key]===" "?"ESPACIO":settings[key].toUpperCase()}</button>`;
+div.appendChild(row);
+}
+}
+function changeKey(key){waitingKey=key;showMessage("Pulsa la tecla nueva para "+key.toUpperCase());}
+function saveSettings(){
+localStorage.setItem("dotaSettings",JSON.stringify(settings));
+localStorage.setItem("dotaQuickcast",document.getElementById("quickcast").checked);
+showMessage("Controles guardados.");
+}
+function resetSettings(){
+settings={q:"q",w:"w",e:"e",r:"r",space:" "};
+document.getElementById("quickcast").checked=false;
+buildSettings();saveSettings();
+}
+try{
+let saved=JSON.parse(localStorage.getItem("dotaSettings"));
+if(saved)settings=saved;
+document.getElementById("quickcast").checked=localStorage.getItem("dotaQuickcast")==="true";
+}catch(e){}
+buildSettings();
 
 function startGame(index){
 let h=heroes[index];
-player={
-...h,x:180,y:WORLD.h/2,hp:h.hp,maxHp:h.hp,
-level:1,damage:h.damage,speed:h.speed,walk:0,face:1,
-cooldowns:{q:0,w:0,e:0}
-};
-enemies=[];minions=[];shots=[];effects=[];
-gold=100;xp=0;level=1;nextXP=100;kills=0;
-elapsed=0;weatherTimer=0;weather="Soleado";
-attackTimer=0;spawnTimer=0;
+player={...h,x:180,y:WORLD.h/2,hp:h.hp,maxHp:h.hp,level:1,damage:h.damage,speed:h.speed,walk:0,face:1,cooldowns:{q:0,w:0,e:0}};
+enemies=[];minions=[];shots=[];effects=[];towers=[];
+gold=100;level=1;kills=0;nextKills=1;
+elapsed=0;weatherTimer=0;weather="Soleado";attackTimer=0;spawnTimer=0;
 invokerCombo=[];invokerSpell="";invokerCooldown=0;
-ultimateSequence=[];ultimateTimer=0;ultimateCooldown=0;
-inventory=[];target=null;finished=false;running=true;
+ultimateSequence=[];ultimateCooldown=0;terminatorTime=0;
+inventory=[];target=null;selectedAbility=null;finished=false;running=true;
 keys={};
 for(let i=0;i<6;i++)spawnEnemy();
 for(let i=0;i<4;i++){
 minions.push(makeMinion(240,WORLD.h/2-90+i*45,"blue"));
 minions.push(makeMinion(WORLD.w-240,WORLD.h/2-90+i*45,"red"));
 }
-document.getElementById("mainMenu").style.display="none";
-document.getElementById("heroMenu").style.display="none";
+towers=[
+{x:80,y:WORLD.h/2,hp:500,maxHp:500,team:"blue"},
+{x:WORLD.w-80,y:WORLD.h/2,hp:500,maxHp:500,team:"red"}
+];
+hideScreens();
 document.getElementById("gameArea").style.display="block";
 document.getElementById("result").style.display="none";
 document.getElementById("shop").style.display="none";
-lastTime=performance.now();
-updateHUD();
-requestAnimationFrame(loop);
+lastTime=performance.now();updateHUD();requestAnimationFrame(loop);
 }
-
 function restart(){
 running=false;finished=true;player=null;keys={};
-document.getElementById("gameArea").style.display="none";
-document.getElementById("heroMenu").style.display="block";
-document.getElementById("result").style.display="none";
+hideScreens();document.getElementById("heroMenu").style.display="block";
+document.getElementById("heroTitle").textContent="ELIGE TU HÉROE";
 }
-
-function makeMinion(x,y,team){
-return {x,y,hp:75,maxHp:75,team,hit:0};
-}
+function makeMinion(x,y,team){return{x,y,hp:75,maxHp:75,team,hit:0,damage:12}}
 function spawnEnemy(){
-enemies.push({
-x:rand(WORLD.w-360,WORLD.w-180),
-y:rand(160,WORLD.h-160),
-hp:100,maxHp:100,damage:9,speed:1.15,hit:0
-});
+enemies.push({x:rand(WORLD.w-360,WORLD.w-180),y:rand(160,WORLD.h-160),hp:100,maxHp:100,damage:9,speed:1.15,hit:0});
 }
-
 function worldPos(e){
 let r=canvas.getBoundingClientRect();
-return {
-x:(e.clientX-r.left)*canvas.width/r.width+camera.x,
-y:(e.clientY-r.top)*canvas.height/r.height+camera.y
-};
+return{x:(e.clientX-r.left)*canvas.width/r.width+camera.x,y:(e.clientY-r.top)*canvas.height/r.height+camera.y};
 }
 
-/* CLIC IZQUIERDO: ATAQUE BÁSICO */
-canvas.addEventListener("click",e=>{
+/* CLIC DERECHO: ORDENAR MOVIMIENTO */
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+canvas.addEventListener("mousedown",e=>{
 if(!running||finished)return;
-basicAttack();
+let p=worldPos(e);
+if(e.button===2){target=p;selectedAbility=null;}
+if(e.button===0){
+if(selectedAbility){castAt(selectedAbility,p);selectedAbility=null;}
+else basicAttack(p);
+}
 });
+function selectAbility(key){
+if(!player)return;
+if(player.name==="INVOKER"){
+showMessage("INVOKER: utiliza QQQ, WWW o EEE y después R.");
+return;
+}
+selectedAbility=key;
+if(document.getElementById("quickcast").checked){
+let p={x:camera.x+canvas.width/2,y:camera.y+canvas.height/2};
+castAt(key,p);selectedAbility=null;
+}else showMessage("Habilidad "+key.toUpperCase()+" seleccionada. Haz clic izquierdo en el objetivo.");
+}
 
 document.addEventListener("keydown",e=>{
 let k=e.key.toLowerCase();
 if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
-keys[k]=true;
-if(e.repeat)return;
-
-if(!player||finished)return;
-
-if(player.name==="INVOKER"&&["q","w","e"].includes(k)){
-invokerKey(k);
-return;
-}
-
-if(player.name==="JUANAVENT"&&["q","w","e"].includes(k)){
-juanaventKey(k);
-useAbility(k);
-return;
-}
-
-if(["q","w","e"].includes(k))useAbility(k);
+if(waitingKey){settings[waitingKey]=k;waitingKey=null;buildSettings();return;}
+if(e.repeat||!player||finished)return;
+if(k===settings.space){camera.x=Math.max(0,Math.min(WORLD.w-canvas.width,player.x-canvas.width/2));camera.y=Math.max(0,Math.min(WORLD.h-canvas.height,player.y-canvas.height/2));return;}
+if(player.name==="INVOKER"&&["q","w","e"].includes(k)){invokerKey(k);return;}
+if(player.name==="JUANAVENT"&&["q","w","e"].includes(k)){juanaventKey(k);return;}
+if(["q","w","e"].includes(k))selectAbility(k);
 if(k==="r"&&player.name==="INVOKER")castInvoker();
-if(k===" " )basicAttack();
 });
 document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 window.addEventListener("blur",()=>keys={});
 
-/* INVOKER: SOLO QQQ, WWW Y EEE */
 function invokerKey(k){
-invokerCombo.push(k);
-if(invokerCombo.length>3)invokerCombo.shift();
-
+invokerCombo.push(k);if(invokerCombo.length>3)invokerCombo.shift();
 if(invokerCombo.length===3){
 let combo=invokerCombo.join("");
-if(combo==="qqq")invokerSpell="ORBE DE HIELO";
-if(combo==="www")invokerSpell="OLA DE ENERGÍA";
-if(combo==="eee")invokerSpell="LLAMAS";
-showMessage(invokerSpell? "INVOKER PREPARADO: "+invokerSpell+" · PULSA R":"Combinación no disponible. Usa QQQ, WWW o EEE.");
+invokerSpell=combo==="qqq"?"ORBE DE HIELO":combo==="www"?"OLA DE ENERGÍA":combo==="eee"?"LLAMAS":"";
+showMessage(invokerSpell?"INVOKER PREPARADO: "+invokerSpell+" · PULSA R":"Combinación no disponible.");
 invokerCombo=[];
 }
-updateHUD();
 }
 function castInvoker(){
 if(!player||player.name!=="INVOKER"||!invokerSpell)return;
-if(invokerCooldown>0){showMessage("El hechizo todavía se está recargando.");return;}
-
-let damage=invokerSpell==="ORBE DE HIELO"?65:invokerSpell==="OLA DE ENERGÍA"?90:110;
-let range=invokerSpell==="ORBE DE HIELO"?190:230;
-let color=invokerSpell==="ORBE DE HIELO"?"#83eaff":invokerSpell==="OLA DE ENERGÍA"?"#c9a2ff":"#ff8b38";
-
-enemies.forEach(a=>{
-if(a.hp>0&&distance(a,player)<range){
-a.hp-=damage;
-if(a.hp<=0)defeatEnemy(a);
+if(invokerCooldown>0)return showMessage("Hechizo recargando.");
+selectedAbility="invoker";
+showMessage("Hechizo preparado. Haz clic izquierdo en el punto de lanzamiento.");
 }
-});
-effects.push({x:player.x,y:player.y,r:range,life:45,color});
-showMessage("INVOKER LANZA: "+invokerSpell+"!");
-invokerSpell="";
-invokerCooldown=3;
-}
-
-/* JUANAVENT: Q + W + E = DEFINITIVA */
 function juanaventKey(k){
 ultimateSequence.push({key:k,time:elapsed});
 ultimateSequence=ultimateSequence.filter(a=>elapsed-a.time<1.5);
-if(ultimateSequence.length>3)ultimateSequence.shift();
-
-if(ultimateSequence.length===3&&
-ultimateSequence[0].key==="q"&&
-ultimateSequence[1].key==="w"&&
-ultimateSequence[2].key==="e"){
-ultimateSequence=[];
-castUltimate();
+if(ultimateSequence.length>=3&&ultimateSequence.slice(-3).map(a=>a.key).join("")==="qwe"){
+ultimateSequence=[];castUltimate();
 }
 }
 function castUltimate(){
-if(ultimateCooldown>0){
-showMessage("¡La definitiva todavía se está recargando!");
-return;
-}
+if(ultimateCooldown>0)return showMessage("Definitiva recargando.");
 let range=390;
-enemies.forEach(a=>{
-if(a.hp>0&&distance(a,player)<range){
-a.hp-=500;
-if(a.hp<=0)defeatEnemy(a);
-}
-});
+enemies.forEach(a=>{if(a.hp>0&&distance(a,player)<range){a.hp-=500;if(a.hp<=0)defeatEnemy(a)}});
 effects.push({x:player.x,y:player.y,r:range,life:75,color:"#ff2020"});
-effects.push({x:player.x,y:player.y,r:range*.65,life:65,color:"#ffb12b"});
-showMessage("¡¡¡JUANAVENT DESATA SU DEFINITIVA!!!");
-ultimateCooldown=25;
+showMessage("¡¡¡JUANAVENT DESATA SU DEFINITIVA!!!");ultimateCooldown=25;
 }
-
-/* HABILIDADES NORMALES */
-function useAbility(key){
+function castAt(key,p){
 if(!player||finished)return;
-if(player.name==="INVOKER"){
-showMessage("INVOKER: prepara QQQ, WWW o EEE y pulsa R.");
-return;
+if(key==="invoker"){
+if(invokerCooldown>0)return showMessage("Hechizo recargando.");
+let damage=invokerSpell==="ORBE DE HIELO"?65:invokerSpell==="OLA DE ENERGÍA"?90:110;
+let color=invokerSpell==="ORBE DE HIELO"?"#83eaff":invokerSpell==="OLA DE ENERGÍA"?"#c9a2ff":"#ff8b38";
+launchProjectile(p,damage,300,color);invokerSpell="";invokerCooldown=3;return;
 }
-if(player.cooldowns[key]>0){
-showMessage("Habilidad recargando: "+player.cooldowns[key].toFixed(1)+" s");
-return;
-}
-
-let range=key==="q"?155:key==="w"?195:125;
+if(player.cooldowns[key]>0)return showMessage("Habilidad recargando.");
 let damage=player.damage*(key==="e"?2.5:key==="w"?1.8:1.5);
-let color=player.color;
-
-if(player.name==="LONE"&&key==="w"){
-player.hp=Math.min(player.maxHp,player.hp+45);
-color="#8955cf";
-}else if(player.name==="SPIDER"&&key==="e"){
-let nearest=enemies.filter(a=>a.hp>0).sort((a,b)=>distance(a,player)-distance(b,player))[0];
-if(nearest){
-player.x+=(nearest.x-player.x)*.55;
-player.y+=(nearest.y-player.y)*.55;
-nearest.hp-=damage;
-if(nearest.hp<=0)defeatEnemy(nearest);
-}
-color="#e8e8e8";
-}else{
-enemies.forEach(a=>{
-if(a.hp>0&&distance(a,player)<range){
-a.hp-=damage;
-if(a.hp<=0)defeatEnemy(a);
-}
-});
-}
-effects.push({x:player.x,y:player.y,r:range,life:35,color});
+let range=key==="q"?155:key==="w"?195:125;
+if(player.name==="LONE"&&key==="w"){player.hp=Math.min(player.maxHp,player.hp+45);}
+else if(player.name==="SPIDER"&&key==="e"){
+let nearest=enemies.filter(a=>a.hp>0).sort((a,b)=>distance(a,p)-distance(b,p))[0];
+if(nearest&&distance(nearest,p)<range+100){nearest.hp-=damage;if(nearest.hp<=0)defeatEnemy(nearest);}
+}else launchProjectile(p,damage,range,player.color);
+effects.push({x:p.x,y:p.y,r:30,life:30,color:player.color});
 player.cooldowns[key]=key==="q"?2:key==="w"?2.5:3;
-showMessage(player.name+" usa "+key.toUpperCase()+"!");
+showMessage(player.name+" lanza "+key.toUpperCase()+"!");
 }
-
-/* ATAQUE BÁSICO: MÁS DÉBIL QUE LAS HABILIDADES */
-function basicAttack(){
-if(!player||finished||attackTimer>0)return;
+function launchProjectile(p,damage,range,color){
+let dx=p.x-player.x,dy=p.y-player.y,l=Math.hypot(dx,dy)||1;
+shots.push({x:player.x,y:player.y,vx:dx/l*9,vy:dy/l*9,life:range/9,damage,color});
+}
+function basicAttack(p){
+if(!player||attackTimer>0)return;
 attackTimer=.35;
-let nearest=enemies.filter(a=>a.hp>0)
-.sort((a,b)=>distance(a,player)-distance(b,player))[0];
-if(!nearest||distance(nearest,player)>260){
-showMessage("No hay enemigos cerca para atacar.");
-return;
+let dx=p.x-player.x,dy=p.y-player.y,l=Math.hypot(dx,dy)||1;
+shots.push({x:player.x,y:player.y,vx:dx/l*10,vy:dy/l*10,life:24,damage:player.damage*.55,color:player.color});
 }
-let damage=player.damage*.55;
-if(player.name==="SNIPER")damage*=1.35;
-nearest.hp-=damage;
-shots.push({
-x:player.x,y:player.y,tx:nearest.x,ty:nearest.y,life:12,
-color:player.name==="JUANAVENT"?"#ff2525":player.color
-});
-if(nearest.hp<=0)defeatEnemy(nearest);
-}
-
 function defeatEnemy(a){
-if(a.rewarded)return;
-a.rewarded=true;kills++;gold+=25;gainXP(35);
-}
-function gainXP(amount){
-xp+=amount;
-while(xp>=nextXP){
-xp-=nextXP;level++;nextXP=Math.floor(nextXP*1.35);
-player.level=level;player.maxHp+=12;
-player.hp=Math.min(player.maxHp,player.hp+30);
-player.damage+=3;
+if(a.rewarded)return;a.rewarded=true;kills++;gold+=25;
+if(kills>=nextKills){
+level++;player.level=level;player.maxHp+=12;player.hp=Math.min(player.maxHp,player.hp+30);player.damage+=3;
+nextKills=level<10?kills+1:level<20?kills+2:kills+4;
 showMessage("¡SUBISTE AL NIVEL "+level+"!");
+if(player.name==="EL TERMINATOR"&&level>=3&&terminatorTime<=0){
+terminatorTime=60;showMessage("¡¡EL TERMINATOR SE TRANSFORMA EN DINOSAURIO!!");
 }
 }
-
+}
 function buy(type){
-if(!player||gold<50){showMessage("Necesitas 50 de oro.");return;}
+if(!player||gold<50)return showMessage("Necesitas 50 de oro.");
 gold-=50;
-if(type==="sword"){player.damage+=10;inventory.push("⚔️ Espada");}
-if(type==="armor"){player.maxHp+=40;player.hp+=40;inventory.push("🛡️ Armadura");}
-if(type==="boots"){player.speed+=.35;inventory.push("👟 Botas");}
-if(type==="potion"){player.hp=Math.min(player.maxHp,player.hp+50);inventory.push("❤️ Poción");}
+if(type==="sword"){player.damage+=10;inventory.push("Espada");}
+if(type==="armor"){player.maxHp+=40;player.hp+=40;inventory.push("Armadura");}
+if(type==="boots"){player.speed+=.35;inventory.push("Botas");}
+if(type==="potion"){player.hp=Math.min(player.maxHp,player.hp+50);inventory.push("Poción");}
 updateHUD();
 }
-function toggleShop(){
-let s=document.getElementById("shop");
-s.style.display=s.style.display==="block"?"none":"block";
-}
-function showMessage(message){
-document.getElementById("stats").textContent=message;
-messageTimer=2;
-}
+function toggleShop(){let s=document.getElementById("shop");s.style.display=s.style.display==="block"?"none":"block";}
+function showMessage(m){document.getElementById("message").textContent=m;messageTimer=2.5;}
+function formatTime(s){let left=Math.max(0,300-Math.floor(s));return Math.floor(left/60)+":"+String(left%60).padStart(2,"0");}
 function updateHUD(){
 if(!player)return;
-let extra="";
-if(player.name==="INVOKER"){
-extra=" | Hechizo: "+(invokerSpell||"ninguno")+" | R: "+invokerCooldown.toFixed(1)+"s";
-}
-if(player.name==="JUANAVENT"){
-extra=" | Definitiva: "+(ultimateCooldown>0?ultimateCooldown.toFixed(1)+"s":"LISTA");
-}
-document.getElementById("stats").textContent=
-player.name+" | Nivel "+level+" | Vida "+Math.ceil(player.hp)+"/"+player.maxHp+
-" | Oro "+gold+" | EXP "+xp+"/"+nextXP+
-" | Tiempo "+formatTime(elapsed)+extra;
-document.getElementById("inventory").textContent=
-"INVENTARIO: "+(inventory.length?inventory.join(" · "):"Vacío");
-}
-function formatTime(seconds){
-let left=Math.max(0,600-Math.floor(seconds));
-return Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+document.getElementById("stats").textContent=player.name+" | Nivel "+level+" | Vida "+Math.ceil(player.hp)+"/"+player.maxHp+" | Oro "+gold+" | Bajas "+kills+" | Próximo nivel: "+Math.max(0,nextKills-kills)+" bajas | Tiempo "+formatTime(elapsed)+(terminatorTime>0?" | DINOSAURIO "+Math.ceil(terminatorTime)+"s":"");
+document.getElementById("inventory").textContent="INVENTARIO: "+(inventory.length?inventory.join(" · "):"Vacío");
 }
 
 function update(dt){
 if(!running||finished)return;
-elapsed+=dt;
-weatherTimer+=dt;
-if(messageTimer>0)messageTimer-=dt;
-if(weatherTimer>=300){
-weatherTimer=0;
-let types=["Lluvioso","Nublado","Tormenta","Soleado"];
-weather=types[(types.indexOf(weather)+1)%types.length];
-effects.push({x:player.x,y:player.y,r:280,life:50,color:"#a7d9e8"});
-}
-if(elapsed>=600){endGame(true);return;}
-
-for(let k in player.cooldowns)
-player.cooldowns[k]=Math.max(0,player.cooldowns[k]-dt);
+elapsed+=dt;weatherTimer+=dt;
+if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)document.getElementById("message").textContent="";}
+if(weatherTimer>=75){weatherTimer=0;let types=["Lluvioso","Nublado","Tormenta","Soleado"];weather=types[Math.floor(Math.random()*types.length)];}
+if(elapsed>=300){endGame(true);return;}
+for(let k in player.cooldowns)player.cooldowns[k]=Math.max(0,player.cooldowns[k]-dt);
 attackTimer=Math.max(0,attackTimer-dt);
 invokerCooldown=Math.max(0,invokerCooldown-dt);
 ultimateCooldown=Math.max(0,ultimateCooldown-dt);
-
-let dx=0,dy=0;
-if(keys.a||keys.arrowleft)dx--;
-if(keys.d||keys.arrowright)dx++;
-if(keys.w||keys.arrowup)dy--;
-if(keys.s||keys.arrowdown)dy++;
-if(dx||dy){
-let l=Math.hypot(dx,dy);dx/=l;dy/=l;
-player.x+=dx*player.speed*60*dt;
-player.y+=dy*player.speed*60*dt;
-target=null;
-player.walk+=dt*12;
-player.face=dx<0?-1:dx>0?1:player.face;
+if(terminatorTime>0){terminatorTime-=dt;if(Math.random()<dt*2){
+enemies.forEach(a=>{if(a.hp>0&&distance(a,player)<250){a.hp-=player.damage*2*dt;if(a.hp<=0)defeatEnemy(a)}});
+effects.push({x:player.x+rand(-40,40),y:player.y+rand(-40,40),r:25,life:20,color:"#ff5b1d"});
+}}
+if(target){
+let dx=target.x-player.x,dy=target.y-player.y,d=Math.hypot(dx,dy);
+if(d>8){player.x+=dx/d*player.speed*60*dt;player.y+=dy/d*player.speed*60*dt;player.walk+=dt*12;player.face=dx<0?-1:1;}
+else target=null;
 }
-
 player.x=Math.max(35,Math.min(WORLD.w-35,player.x));
 player.y=Math.max(70,Math.min(WORLD.h-40,player.y));
 
 enemies.forEach(a=>{
 if(a.hp<=0)return;
 let d=distance(a,player);
-if(d<270&&d>36){
-a.x+=(player.x-a.x)/d*a.speed*60*dt;
-a.y+=(player.y-a.y)/d*a.speed*60*dt;
-}
-if(d<39&&a.hit<=0){
-player.hp-=8;a.hit=1.1;
-}
+if(d<270&&d>36){a.x+=(player.x-a.x)/d*a.speed*60*dt;a.y+=(player.y-a.y)/d*a.speed*60*dt;}
+if(d<39&&a.hit<=0){player.hp-=8;a.hit=1.1;}
 a.hit=Math.max(0,a.hit-dt);
-if(a.hp<=0)defeatEnemy(a);
 });
-
 minions.forEach(a=>{
 if(a.hp<=0)return;
 let direction=a.team==="blue"?1:-1;
 let foe=minions.find(b=>b.hp>0&&b.team!==a.team&&distance(a,b)<65);
-if(foe){
-if(a.hit<=0){foe.hp-=12;a.hit=.9;}
-}else a.x+=direction*30*dt;
+if(foe){if(a.hit<=0){foe.hp-=a.damage;a.hit=.9;}}
+else a.x+=direction*30*dt;
 a.hit=Math.max(0,a.hit-dt);
 });
-
+towers.forEach(t=>{
+if(t.hp<=0)return;
+let foe=enemies.filter(a=>a.hp>0&&distance(a,t)<210).sort((a,b)=>distance(a,t)-distance(b,t))[0];
+if(foe){foe.hp-=12*dt;if(foe.hp<=0)defeatEnemy(foe);}
+});
+shots.forEach(s=>{
+s.x+=s.vx;s.y+=s.vy;s.life--;
+enemies.forEach(a=>{
+if(a.hp>0&&distance(a,s)<19){a.hp-=s.damage;s.life=0;if(a.hp<=0)defeatEnemy(a);}
+});
+});
+shots=shots.filter(s=>s.life>0);
 spawnTimer+=dt;
-if(spawnTimer>=25){
-spawnTimer=0;spawnEnemy();
-minions.push(makeMinion(220,WORLD.h/2,"blue"));
-minions.push(makeMinion(WORLD.w-220,WORLD.h/2,"red"));
-}
+if(spawnTimer>=20){spawnTimer=0;spawnEnemy();minions.push(makeMinion(220,WORLD.h/2,"blue"));minions.push(makeMinion(WORLD.w-220,WORLD.h/2,"red"));}
 if(player.hp<=0){endGame(false);return;}
-
 camera.x=Math.max(0,Math.min(WORLD.w-canvas.width,player.x-canvas.width/2));
 camera.y=Math.max(0,Math.min(WORLD.h-canvas.height,player.y-canvas.height/2));
-shots.forEach(a=>a.life--);
-shots=shots.filter(a=>a.life>0);
-effects.forEach(a=>a.life--);
-effects=effects.filter(a=>a.life>0);
-if(messageTimer<=0)updateHUD();
+effects.forEach(a=>a.life--);effects=effects.filter(a=>a.life>0);
+updateHUD();
 }
 
 function drawTree(a){
-ctx.fillStyle="rgba(0,0,0,.2)";
-ctx.beginPath();ctx.ellipse(a.x+5,a.y+12,a.s*.8,a.s*.35,0,0,Math.PI*2);ctx.fill();
 ctx.fillStyle="#67462d";ctx.fillRect(a.x-4,a.y-4,8,22);
 ctx.fillStyle="#183b27";ctx.beginPath();ctx.arc(a.x,a.y-13,a.s,0,Math.PI*2);ctx.fill();
 ctx.fillStyle="#285638";ctx.beginPath();ctx.arc(a.x-5,a.y-18,a.s*.65,0,Math.PI*2);ctx.fill();
-ctx.fillStyle="#376a40";ctx.beginPath();ctx.arc(a.x+5,a.y-20,a.s*.45,0,Math.PI*2);ctx.fill();
 }
 function drawMap(){
-ctx.fillStyle=weather==="Lluvioso"?"#38533e":weather==="Tormenta"?"#293c38":weather==="Nublado"?"#456047":"#42683e";
-ctx.fillRect(0,0,WORLD.w,WORLD.h);
+ctx.fillStyle=weather==="Tormenta"?"#293c38":"#42683e";ctx.fillRect(0,0,WORLD.w,WORLD.h);
 ctx.fillStyle="#796c50";ctx.fillRect(0,WORLD.h/2-85,WORLD.w,170);
 ctx.fillStyle="#a08a60";ctx.fillRect(0,WORLD.h/2-75,WORLD.w,150);
 ctx.fillStyle="#326878";ctx.fillRect(WORLD.w/2-65,0,130,WORLD.h);
-for(let i=0;i<40;i++){
-let y=(i*37+elapsed*25)%WORLD.h;
-ctx.strokeStyle="rgba(180,230,240,.3)";
-ctx.beginPath();ctx.moveTo(WORLD.w/2-55,y);ctx.lineTo(WORLD.w/2+55,y);ctx.stroke();
-}
-ctx.fillStyle="#624d32";ctx.fillRect(WORLD.w/2-95,WORLD.h/2-85,190,170);
-for(let i=0;i<19;i++){
-ctx.fillStyle=i%2?"#a58a5d":"#806b48";
-ctx.fillRect(WORLD.w/2-90+i*10,WORLD.h/2-80,7,160);
-}
 trees.forEach(drawTree);
-rocks.forEach(a=>{
-ctx.fillStyle="#777d70";ctx.beginPath();ctx.ellipse(a.x,a.y,a.s,a.s*.7,0,0,Math.PI*2);ctx.fill();
-});
+rocks.forEach(a=>{ctx.fillStyle="#777d70";ctx.beginPath();ctx.ellipse(a.x,a.y,a.s,a.s*.7,0,0,Math.PI*2);ctx.fill();});
 }
-function drawTower(x,y,color){
-ctx.fillStyle="#3a3931";ctx.fillRect(x-24,y-45,48,55);
-ctx.fillStyle="#888d80";ctx.fillRect(x-20,y-60,40,58);
-ctx.fillStyle="#aaa994";ctx.fillRect(x-27,y-66,54,12);
-ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-62,9,0,Math.PI*2);ctx.fill();
+function drawTower(t){
+ctx.fillStyle="#3a3931";ctx.fillRect(t.x-24,t.y-45,48,55);
+ctx.fillStyle="#888d80";ctx.fillRect(t.x-20,t.y-60,40,58);
+ctx.fillStyle=t.team==="blue"?"#5abfff":"#ff6554";
+ctx.beginPath();ctx.arc(t.x,t.y-62,9,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#111";ctx.fillRect(t.x-25,t.y-76,50,5);
+ctx.fillStyle="#54e47c";ctx.fillRect(t.x-24,t.y-75,48*t.hp/t.maxHp,3);
 }
 function drawCharacter(a,name,color,isPlayer){
-let x=a.x,y=a.y,walking=isPlayer&&Math.abs(player.walk%6-3)>1;
-ctx.fillStyle="rgba(0,0,0,.3)";
-ctx.beginPath();ctx.ellipse(x+3,y+8,22,10,0,0,Math.PI*2);ctx.fill();
-let swing=walking?Math.sin(player.walk)*5:0;
-ctx.strokeStyle="#252525";ctx.lineWidth=7;ctx.lineCap="round";
-ctx.beginPath();ctx.moveTo(x-6,y+9);ctx.lineTo(x-8+swing,y+25);ctx.stroke();
-ctx.beginPath();ctx.moveTo(x+6,y+9);ctx.lineTo(x+8-swing,y+25);ctx.stroke();
+let x=a.x,y=a.y;
+ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(x+3,y+8,22,10,0,0,Math.PI*2);ctx.fill();
 ctx.fillStyle=color;ctx.fillRect(x-12,y-12,24,25);
-ctx.fillStyle="#292b2a";ctx.fillRect(x-12,y+7,24,6);
-ctx.strokeStyle=color;ctx.lineWidth=6;
-ctx.beginPath();ctx.moveTo(x-10,y-7);ctx.lineTo(x-17,y+5+swing);ctx.stroke();
-ctx.beginPath();ctx.moveTo(x+10,y-7);ctx.lineTo(x+17,y+5-swing);ctx.stroke();
-ctx.fillStyle=name==="LONE"?"#09090e":name==="SPIDER"?"#c9232c":"#d6a77d";
+ctx.fillStyle=name==="LONE"||name==="MALAKOR"?"#09090e":"#d6a77d";
 ctx.beginPath();ctx.arc(x,y-22,11,0,Math.PI*2);ctx.fill();
-if(name==="LONE"){
-ctx.fillStyle="#a26aff";ctx.fillRect(x-7,y-25,4,3);ctx.fillRect(x+3,y-25,4,3);
-}else if(name==="SPIDER"){
-ctx.fillStyle="white";ctx.fillRect(x-8,y-25,6,3);ctx.fillRect(x+2,y-25,6,3);
-}else{
-ctx.fillStyle="#282522";ctx.fillRect(x-10,y-32,20,5);
+if(name==="LONE"||name==="MALAKOR"){ctx.fillStyle="#b47aff";ctx.fillRect(x-7,y-25,4,3);ctx.fillRect(x+3,y-25,4,3);}
+if(name==="EL TERMINATOR"&&terminatorTime>0){
+ctx.fillStyle="#4a8b3c";ctx.beginPath();ctx.ellipse(x,y-5,32,20,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#ff681d";ctx.beginPath();ctx.moveTo(x+20,y-12);ctx.lineTo(x+55,y-30);ctx.lineTo(x+37,y+1);ctx.fill();
 }
-if(name==="JUANAVENT"){
-ctx.strokeStyle="#ff7777";ctx.lineWidth=2;
-ctx.beginPath();ctx.arc(x,y-22,13,0,Math.PI*2);ctx.stroke();
-}
-ctx.fillStyle="black";ctx.fillRect(x-22,y-43,44,5);
+ctx.fillStyle="#111";ctx.fillRect(x-22,y-43,44,5);
 ctx.fillStyle=isPlayer?"#5ee17a":"#ed554b";
 ctx.fillRect(x-21,y-42,42*Math.max(0,a.hp)/(a.maxHp||100),3);
-ctx.font="12px Arial";ctx.textAlign="center";ctx.fillStyle="white";
-ctx.fillText(name,x,y+40);
+ctx.font="12px Arial";ctx.textAlign="center";ctx.fillStyle="white";ctx.fillText(name,x,y+40);
 }
 function drawMinimap(){
 let x=830,y=15,w=150,h=90;
 ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(x,y,w,h);
 ctx.strokeStyle="#d1bb83";ctx.strokeRect(x,y,w,h);
 ctx.fillStyle="#326878";ctx.fillRect(x+w/2-5,y,10,h);
-ctx.fillStyle="#58e58b";
-ctx.beginPath();ctx.arc(x+player.x/WORLD.w*w,y+player.y/WORLD.h*h,4,0,Math.PI*2);ctx.fill();
-enemies.forEach(a=>{
-if(a.hp>0){ctx.fillStyle="#ff554b";ctx.fillRect(x+a.x/WORLD.w*w-2,y+a.y/WORLD.h*h-2,4,4);}
-});
-}
-function drawWeather(){
-if(weather==="Lluvioso"||weather==="Tormenta"){
-ctx.strokeStyle="rgba(180,210,235,.45)";
-for(let i=0;i<70;i++){
-let x=(i*83+elapsed*100)%canvas.width;
-let y=(i*47+elapsed*180)%canvas.height;
-ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+13);ctx.stroke();
-}
-}
-if(weather==="Nublado"||weather==="Tormenta"){
-ctx.fillStyle="rgba(25,30,40,.16)";ctx.fillRect(0,0,canvas.width,canvas.height);
-}
-ctx.fillStyle="white";ctx.font="bold 14px Arial";ctx.textAlign="left";
-ctx.fillText("CLIMA: "+weather,15,25);
+ctx.fillStyle="#58e58b";ctx.beginPath();ctx.arc(x+player.x/WORLD.w*w,y+player.y/WORLD.h*h,4,0,Math.PI*2);ctx.fill();
+enemies.forEach(a=>{if(a.hp>0){ctx.fillStyle="#ff554b";ctx.fillRect(x+a.x/WORLD.w*w-2,y+a.y/WORLD.h*h-2,4,4);}});
+minions.forEach(a=>{if(a.hp>0){ctx.fillStyle=a.team==="blue"?"#55aaff":"#ff5555";ctx.fillRect(x+a.x/WORLD.w*w-1,y+a.y/WORLD.h*h-1,3,3);}});
 }
 function draw(){
 if(!player)return;
-ctx.save();
-ctx.translate(-camera.x,-camera.y);
-drawMap();
-drawTower(80,WORLD.h/2,"#5abfff");
-drawTower(WORLD.w-80,WORLD.h/2,"#ff6554");
+ctx.save();ctx.translate(-camera.x,-camera.y);drawMap();
+towers.forEach(drawTower);
 enemies.forEach(a=>{if(a.hp>0)drawCharacter(a,"Enemigo","#9f4d43",false)});
 minions.forEach(a=>{if(a.hp>0)drawCharacter(a,"Soldado",a.team==="blue"?"#438fce":"#bb504b",false)});
-shots.forEach(a=>{
-ctx.strokeStyle=a.color;ctx.lineWidth=5;
-ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.tx,a.ty);ctx.stroke();
-});
-effects.forEach(a=>{
-ctx.globalAlpha=Math.max(0,a.life/75);
-ctx.strokeStyle=a.color;ctx.lineWidth=5;
-ctx.beginPath();ctx.arc(a.x,a.y,a.r*(1-a.life/80),0,Math.PI*2);ctx.stroke();
-ctx.globalAlpha=1;
-});
+shots.forEach(a=>{ctx.fillStyle=a.color;ctx.beginPath();ctx.arc(a.x,a.y,7,0,Math.PI*2);ctx.fill();});
+effects.forEach(a=>{ctx.globalAlpha=Math.max(0,a.life/75);ctx.strokeStyle=a.color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(a.x,a.y,a.r*(1-a.life/80),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;});
 drawCharacter(player,player.name,player.color,true);
-ctx.restore();
-drawMinimap();
-drawWeather();
+if(target){ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(target.x,target.y,12,0,Math.PI*2);ctx.stroke();}
+ctx.restore();drawMinimap();
+ctx.fillStyle="white";ctx.font="bold 14px Arial";ctx.textAlign="left";ctx.fillText("CLIMA: "+weather,15,25);
 }
-
 function endGame(victory){
 finished=true;running=false;
 document.getElementById("result").style.display="block";
 document.getElementById("resultTitle").textContent=victory?"¡VICTORIA!":"DERROTA";
-document.getElementById("resultText").textContent=
-"Heroe: "+player.name+" · Nivel: "+level+" · Bajas: "+kills+" · Oro: "+gold+
-(victory?" · ¡Has sobrevivido los 10 minutos!":" · ¡Inténtalo de nuevo!");
+document.getElementById("resultText").textContent="Héroe: "+player.name+" · Nivel: "+level+" · Bajas: "+kills+" · Oro: "+gold+(victory?" · ¡Has sobrevivido los 5 minutos!":" · ¡Inténtalo de nuevo!");
 }
 function loop(now){
 if(!running||finished)return;
-let dt=Math.min((now-lastTime)/1000,.04);
-lastTime=now;
-update(dt);
-draw();
+let dt=Math.min((now-lastTime)/1000,.04);lastTime=now;update(dt);draw();
 if(running&&!finished)requestAnimationFrame(loop);
 }
 </script>
