@@ -1,14 +1,14 @@
 
-# ===== OPTIMIZACIÓN DOTA 2D 3.3 =====
+# ===== OPTIMIZACIÓN SEGURA DOTA 2D 3.3 =====
 
 def replace_once(old, new):
     global html
     if old not in html:
-        print("No se encontró un fragmento:", old[:70])
+        print("No encontrado:", old[:60])
         return
     html = html.replace(old, new, 1)
 
-# Evitar varios bucles de animación
+# Evitar bucles de animación duplicados
 replace_once(
     "let heroId=0,botId=0;",
     "let heroId=0,botId=0,rafId=0;"
@@ -16,17 +16,17 @@ replace_once(
 
 replace_once(
     "function backToMenu(){running=false;",
-    "function backToMenu(){running=false;cancelAnimationFrame(rafId);"
+    "function backToMenu(){running=false;if(rafId)cancelAnimationFrame(rafId);"
 )
 
 replace_once(
     "function restart(){running=false;",
-    "function restart(){running=false;cancelAnimationFrame(rafId);"
+    "function restart(){running=false;if(rafId)cancelAnimationFrame(rafId);"
 )
 
 replace_once(
     "lastTime=performance.now();updateHUD();requestAnimationFrame(loop);",
-    "cancelAnimationFrame(rafId);lastTime=performance.now();updateHUD();rafId=requestAnimationFrame(loop);"
+    "if(rafId)cancelAnimationFrame(rafId);lastTime=performance.now();updateHUD();rafId=requestAnimationFrame(loop);"
 )
 
 replace_once(
@@ -34,16 +34,10 @@ replace_once(
     "if(running&&!finished)rafId=requestAnimationFrame(loop)"
 )
 
-# Movimiento de proyectiles independiente de los FPS
-replace_once(
-    "s.x+=s.vx;s.y+=s.vy;s.life-=1;",
-    "s.x+=s.vx*dt*60;s.y+=s.vy*dt*60;s.life-=dt*60;"
-)
-
 # Eliminar minions muertos y limitar acumulación
 replace_once(
     "shots.forEach(s=>{",
-    "minions=minions.filter(m=>m.hp>0);if(minions.length>80)minions=minions.slice(-80);\n shots.forEach(s=>{"
+    "minions=minions.filter(m=>m.hp>0);if(minions.length>80)minions=minions.slice(-80);shots.forEach(s=>{"
 )
 
 replace_once(
@@ -51,21 +45,4 @@ replace_once(
     "if(spawnTimer>=17){spawnTimer=0;for(let i=0;i<2&&minions.length<76;i++){"
 )
 
-# Efectos independientes de los FPS
-replace_once(
-    "effects.forEach(a=>a.life--);",
-    "effects.forEach(a=>a.life-=dt*60);"
-)
-
-# Dibujar solo árboles y rocas cercanos a la cámara
-replace_once(
-    "trees.forEach(drawTree);rocks.forEach(a=>{",
-    """for(const a of trees){
- if(a.x>camera.x-40&&a.x<camera.x+canvas.width+40&&a.y>camera.y-40&&a.y<camera.y+canvas.height+40)drawTree(a);
- }
- for(const a of rocks){
- if(a.x<camera.x-40||a.x>camera.x+canvas.width+40||a.y<camera.y-40||a.y>camera.y+canvas.height+40)continue;
- """
-)
-
-print("Optimizaciones 3.3 aplicadas.")
+print("Optimizaciones seguras aplicadas.")
