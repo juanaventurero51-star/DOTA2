@@ -3,335 +3,540 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DOTA 2D - Ultimate Edition</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOTA 2D - Version 2.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101719;color:white;font:16px Arial;text-align:center}
-h1{color:#e6c27a;letter-spacing:5px;margin:12px}
-button{padding:10px 15px;margin:5px;background:#303e38;color:white;border:2px solid #b39a63;border-radius:8px;cursor:pointer;font-size:15px}
-button:hover{background:#78643b}
-canvas{width:100%;max-width:1000px;display:block;margin:auto;border:3px solid #786744}
-#info{color:#e6c27a;font-weight:bold}
-#menu{max-width:850px;margin:auto}
-#hud{display:none;max-width:1000px;margin:8px auto}
-#shop{display:none}
-.small{font-size:13px;color:#ccc}
+body{margin:0;background:#101719;color:white;font-family:Arial;text-align:center}
+h1{color:#e5c27b;letter-spacing:5px;margin:15px}
+button{background:#293c35;color:white;border:2px solid #a68b56;border-radius:7px;padding:10px 14px;margin:4px;cursor:pointer}
+button:hover{background:#665333}
+button:disabled{opacity:.4;cursor:not-allowed}
+#menu{max-width:950px;margin:auto;padding:10px}
+#heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.heroCard{background:#202d29;border:2px solid #75633f;border-radius:10px;padding:12px}
+.heroCard button{width:100%}
+.unique{color:#ffb74c;font-weight:bold}
+#gameArea{display:none;max-width:1000px;margin:auto}
+#hud{background:#1b2925;padding:8px;margin:5px;border:1px solid #75633f;border-radius:8px}
+#stats{color:#e9d39c;font-size:14px;margin:5px}
+canvas{display:block;width:100%;height:auto;background:#395c38;border:3px solid #786744}
+#controls{padding:8px}
+#shop{display:none;background:#1b2925;padding:8px}
+#result{display:none;background:#202d29;border:2px solid #d5b66e;padding:25px;margin:20px auto;max-width:500px}
+.small{font-size:12px;color:#c6c6c6}
 </style>
 </head>
 <body>
+
 <h1>DOTA 2D</h1>
+<p class="small">VERSION 2.0 · ARENA DE BATALLA</p>
 
 <div id="menu">
 <h2>ELIGE TU HÉROE</h2>
-<button onclick="start(0)">🛡️ Guerrero</button>
-<button onclick="start(1)">🔮 Mago</button>
-<button onclick="start(2)">🏹 Arquero</button>
-<button onclick="start(3)">🌑 LONE</button>
-<button onclick="start(4)">🕷️ SPIDER</button>
-<p class="small">Cada héroe tiene características y habilidades diferentes.</p>
+<p>Selecciona tu personaje para comenzar la partida.</p>
+<div id="heroes"></div>
+<p class="small">JUANAVENT es una edición única y también se puede jugar.</p>
 </div>
 
+<div id="gameArea">
 <div id="hud">
-<div id="info">Selecciona un héroe</div>
-<button onclick="ability('q')">Q · Habilidad 1</button>
-<button onclick="ability('w')">W · Habilidad 2</button>
-<button onclick="ability('e')">E · Habilidad 3</button>
-<button onclick="toggleShop()">🛒 Tienda</button>
-<button onclick="restart()">Cambiar héroe</button>
-<div id="shop">
-<button onclick="buy('damage')">⚔️ Espada (+10 daño) · 50 oro</button>
-<button onclick="buy('health')">❤️ Armadura (+40 vida) · 50 oro</button>
-<button onclick="buy('speed')">👟 Botas (+velocidad) · 50 oro</button>
+<div id="stats">Preparando partida...</div>
+<div>
+<button onclick="useAbility('q')">Q · Habilidad</button>
+<button onclick="useAbility('w')">W · Habilidad</button>
+<button onclick="useAbility('e')">E · Habilidad</button>
+<button onclick="toggleShop()">TIENDA</button>
+<button onclick="restart()">CAMBIAR HÉROE</button>
 </div>
+<div id="shop">
+<b>TIENDA · 50 ORO CADA OBJETO</b><br>
+<button onclick="buy('sword')">⚔️ Espada +10 daño</button>
+<button onclick="buy('armor')">🛡️ Armadura +40 vida máxima</button>
+<button onclick="buy('boots')">👟 Botas + velocidad</button>
+<button onclick="buy('potion')">❤️ Poción +50 vida</button>
+</div>
+<div id="inventory">Inventario: vacío</div>
+<div class="small">Mover: WASD o flechas · Atacar: ESPACIO · Invoker: Q/W/E para combinar</div>
 </div>
 
 <canvas id="game" width="1000" height="600"></canvas>
-<p>WASD: moverse · Clic: caminar/atacar · Q/W/E: habilidades</p>
-<p class="small">Destruye las tropas enemigas y protege tu torre.</p>
+<div id="result">
+<h2 id="resultTitle">PARTIDA TERMINADA</h2>
+<p id="resultText"></p>
+<button onclick="restart()">VOLVER A ELEGIR HÉROE</button>
+</div>
+</div>
 
 <script>
-const c=document.getElementById("game");
-const g=c.getContext("2d");
-const info=document.getElementById("info");
-
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const WORLD={w:1600,h:1000};
 const heroes=[
-{name:"Guerrero",color:"#e5a545",hp:180,damage:25,speed:3},
-{name:"Mago",color:"#ae78ff",hp:110,damage:35,speed:2.8},
-{name:"Arquero",color:"#54cda0",hp:130,damage:30,speed:3.3},
-{name:"LONE",color:"#090912",hp:160,damage:32,speed:3.2},
-{name:"SPIDER",color:"#d92d35",hp:145,damage:28,speed:4}
+{name:"Guerrero",color:"#d99b48",hp:190,mana:100,damage:24,speed:3.1,role:"Luchador"},
+{name:"Mago",color:"#a879ed",hp:125,mana:160,damage:30,speed:2.9,role:"Magia"},
+{name:"Arquero",color:"#55bd8d",hp:140,mana:120,damage:27,speed:3.3,role:"Distancia"},
+{name:"LONE",color:"#11111b",hp:170,mana:130,damage:32,speed:3.1,role:"Sombra"},
+{name:"SPIDER",color:"#c92c35",hp:150,mana:130,damage:29,speed:3.7,role:"Ágil"},
+{name:"SNIPER",color:"#c2a66c",hp:135,mana:120,damage:38,speed:2.8,role:"Francotirador"},
+{name:"INVOKER",color:"#e5d7b2",hp:140,mana:190,damage:25,speed:2.9,role:"Hechicero"},
+{name:"JUANAVENT",color:"#e52c2c",hp:180,mana:150,damage:45,speed:3.2,role:"Edición única"}
 ];
+let player=null,enemies=[],minions=[],shots=[],effects=[],trees=[],rocks=[];
+let keys={},camera={x:0,y:0},target=null;
+let running=false,finished=false,elapsed=0,lastTime=0;
+let gold=100,xp=0,level=1,nextXP=100;
+let weather="Soleado",weatherTimer=0;
+let attackTimer=0,spawnTimer=0,invokerCombo=[];
+let inventory=[],kills=0;
+let mouse={x:0,y:0};
 
-let p=null,enemies=[],minions=[],keys={},target=null;
-let effects=[],shots=[],over=false;
-let cooldown={q:0,w:0,e:0};
-let attack=0,t=0,gold=100;
-let trees=[],grass=[],shop=false;
-let towers=[
-{x:65,y:300,hp:500,max:500,team:"blue"},
-{x:935,y:300,hp:500,max:500,team:"red"}
-];
+function rand(min,max){return min+Math.random()*(max-min)}
+function makeWorld(){
+trees=[];rocks=[];
+for(let i=0;i<150;i++){
+trees.push({x:rand(40,WORLD.w-40),y:rand(40,WORLD.h-40),s:rand(17,30)});
+}
+for(let i=0;i<55;i++){
+rocks.push({x:rand(40,WORLD.w-40),y:rand(40,WORLD.h-40),s:rand(8,18)});
+}
+}
+makeWorld();
 
-function random(seed){
-let n=seed;
-return ()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};
-}
-const rnd=random(42);
-for(let i=0;i<650;i++)grass.push({x:rnd()*1000,y:rnd()*600,s:rnd()*3+1});
-for(let i=0;i<110;i++){
-let x=rnd()*1000,y=rnd()*600;
-if((y<145||y>455)&&Math.abs(x-500)>75)
-trees.push({x,y,s:20+rnd()*24});
-}
-trees.sort((a,b)=>a.y-b.y);
+const heroContainer=document.getElementById("heroes");
+heroes.forEach((h,i)=>{
+let card=document.createElement("div");
+card.className="heroCard";
+card.innerHTML=`
+<h3>${h.name}</h3>
+<div style="font-size:35px;color:${h.color}">●</div>
+<p class="small">${h.role}</p>
+${h.name==="JUANAVENT"?'<p class="unique">★ EDICIÓN ÚNICA ★</p>':''}
+<button onclick="startGame(${i})">ELEGIR HÉROE</button>`;
+heroContainer.appendChild(card);
+});
 
-function circle(x,y,r,color){
-g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+function startGame(index){
+let h=heroes[index];
+player={
+...h,x:180,y:WORLD.h/2,hp:h.hp,maxHp:h.hp,
+mana:h.mana,maxMana:h.mana,level:1,damage:h.damage,
+speed:h.speed,walk:0,face:1
+};
+enemies=[];minions=[];shots=[];effects=[];
+gold=100;xp=0;level=1;nextXP=100;kills=0;
+elapsed=0;weatherTimer=0;weather="Soleado";
+attackTimer=0;spawnTimer=0;invokerCombo=[];
+inventory=[];target=null;finished=false;running=true;
+keys={};
+for(let i=0;i<6;i++)spawnEnemy();
+for(let i=0;i<4;i++){
+minions.push(makeMinion(240,WORLD.h/2-90+i*45,"blue"));
+minions.push(makeMinion(WORLD.w-240,WORLD.h/2-90+i*45,"red"));
 }
-function shadow(x,y,r){
-g.fillStyle="rgba(0,0,0,.35)";
-g.beginPath();g.ellipse(x+5,y+7,r,r*.48,0,0,Math.PI*2);g.fill();
-}
-function tree(a){
-shadow(a.x,a.y,a.s*.8);
-g.fillStyle="#67452b";g.fillRect(a.x-4,a.y-15,8,22);
-for(let j=0;j<3;j++){
-let y=a.y-12-j*a.s*.34,r=a.s*(1-j*.19);
-g.fillStyle=["#193c27","#285536","#376a40"][j];
-g.beginPath();g.moveTo(a.x,y-r);g.lineTo(a.x-r,y+r*.5);g.lineTo(a.x+r,y+r*.5);g.closePath();g.fill();
-}
-}
-function tower(x,y,color){
-shadow(x,y,38);
-g.fillStyle="#555b58";g.fillRect(x-25,y-38,50,45);
-g.fillStyle="#858b80";g.fillRect(x-20,y-52,40,52);
-g.fillStyle="#a6aa98";g.fillRect(x-26,y-57,52,13);
-for(let i=0;i<4;i++)g.fillRect(x-26+i*15,y-66,9,12);
-circle(x,y-62,8,color);
-}
-function map(){
-let bg=g.createLinearGradient(0,0,1000,600);
-bg.addColorStop(0,"#395b36");bg.addColorStop(.5,"#537749");bg.addColorStop(1,"#304f36");
-g.fillStyle=bg;g.fillRect(0,0,1000,600);
-grass.forEach(a=>{g.fillStyle="#688655";g.fillRect(a.x,a.y,a.s,2)});
-g.fillStyle="#73664b";g.fillRect(0,230,1000,140);
-g.fillStyle="#9a8660";g.fillRect(0,240,1000,120);
-g.fillStyle="#376574";g.fillRect(455,0,90,600);
-for(let i=0;i<25;i++){
-let y=(i*29+t*.4)%600,x=460+(i*17)%65;
-g.strokeStyle="rgba(185,235,239,.35)";
-g.beginPath();g.moveTo(x,y);g.lineTo(x+13,y);g.stroke();
-}
-g.fillStyle="#59452f";g.fillRect(435,235,130,130);
-for(let i=0;i<13;i++){
-g.fillStyle=i%2?"#a28559":"#8c704a";g.fillRect(438+i*10,240,8,120);
-}
-trees.forEach(tree);
-tower(65,300,"#63c8ff");
-tower(935,300,"#ff6554");
-}
-
-function start(i){
-let h=heroes[i];
-p={...h,x:140,y:300,max:h.hp,tx:null,ty:null};
-enemies=Array.from({length:5},(_,j)=>({
-x:690+(j%3)*70,y:210+Math.floor(j/3)*170,
-hp:90,max:90,damage:7,hit:0
-}));
-minions=[];
-for(let j=0;j<3;j++){
-minions.push({x:180,y:260+j*35,hp:70,max:70,team:"blue",hit:0});
-minions.push({x:820,y:330+j*35,hp:70,max:70,team:"red",hit:0});
-}
-towers[0].hp=500;towers[1].hp=500;
-target=null;over=false;gold=100;
-cooldown={q:0,w:0,e:0};effects=[];shots=[];keys={};
 document.getElementById("menu").style.display="none";
-document.getElementById("hud").style.display="block";
+document.getElementById("gameArea").style.display="block";
+document.getElementById("result").style.display="none";
+document.getElementById("shop").style.display="none";
+lastTime=performance.now();
+requestAnimationFrame(loop);
 }
+
 function restart(){
-p=null;document.getElementById("menu").style.display="block";
-document.getElementById("hud").style.display="none";
-shop=false;document.getElementById("shop").style.display="none";
+running=false;finished=true;player=null;keys={};
+document.getElementById("menu").style.display="block";
+document.getElementById("gameArea").style.display="none";
 }
-function move(a,x,y,s){
-let d=Math.hypot(x-a.x,y-a.y);
-if(d>1){a.x+=(x-a.x)/d*s;a.y+=(y-a.y)/d*s;}
-}
-function pos(e){
-let r=c.getBoundingClientRect();
-return {x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*600/r.height};
-}
-c.onclick=e=>{
-if(!p||over)return;
-let m=pos(e);
-let a=enemies.find(a=>a.hp>0&&Math.hypot(a.x-m.x,a.y-m.y)<35);
-if(a){target=a;p.tx=null;}
-else{target=null;p.tx=m.x;p.ty=m.y;}
-};
-onkeydown=e=>{
-let k=e.key.toLowerCase();keys[k]=true;
-if(["q","w","e"].includes(k)&&!e.repeat)ability(k);
-};
-onkeyup=e=>keys[e.key.toLowerCase()]=false;
-onblur=()=>keys={};
 
-function ability(k){
-if(!p||over||cooldown[k]>0)return;
-let range= k==="q"?150:k==="w"?220:100;
-let damage=k==="q"?p.damage*2:k==="w"?p.damage*1.5:p.damage*3;
+function makeMinion(x,y,team){
+return {x,y,hp:75,maxHp:75,team,hit:0};
+}
+function spawnEnemy(){
+enemies.push({
+x:rand(WORLD.w-360,WORLD.w-180),
+y:rand(160,WORLD.h-160),
+hp:100,maxHp:100,damage:9,speed:1.15,hit:0
+});
+}
 
-if(k==="e"&&p.name==="SPIDER"){
-p.x=Math.min(970,p.x+150);
-effects.push({x:p.x-100,y:p.y,r:100,life:25,color:"#fff"});
-}else if(k==="w"&&p.name==="LONE"){
-p.hp=Math.min(p.max,p.hp+35);
-effects.push({x:p.x,y:p.y,r:120,life:30,color:"#8d55ff"});
+function worldPos(e){
+let r=canvas.getBoundingClientRect();
+return {
+x:(e.clientX-r.left)*canvas.width/r.width+camera.x,
+y:(e.clientY-r.top)*canvas.height/r.height+camera.y
+};
+}
+canvas.addEventListener("click",e=>{
+if(!running||finished)return;
+let p=worldPos(e);
+let enemy=enemies.find(a=>a.hp>0&&Math.hypot(a.x-p.x,a.y-p.y)<35);
+if(enemy){target=enemy;return;}
+target=null;
+player.destX=p.x;player.destY=p.y;
+});
+
+document.addEventListener("keydown",e=>{
+let k=e.key.toLowerCase();
+if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+keys[k]=true;
+if(!e.repeat&&["q","w","e"].includes(k)){
+if(player&&player.name==="INVOKER")invokerKey(k);
+else useAbility(k);
+}
+if(k===" "&&!e.repeat)basicAttack();
+});
+document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener("blur",()=>keys={});
+
+function invokerKey(k){
+if(!player||finished)return;
+invokerCombo.push(k);
+if(invokerCombo.length>3)invokerCombo.shift();
+if(invokerCombo.length===3){
+let combo=invokerCombo.join("");
+castInvoker(combo);
+invokerCombo=[];
+}
+}
+function castInvoker(combo){
+let cost=30;
+if(player.mana<cost){showMessage("¡No tienes suficiente maná!");return;}
+player.mana-=cost;
+let names={
+qqq:"ORBE DE HIELO",www:"OLA DE ENERGÍA",eee:"LLAMAS",
+qqw:"RÁFAGA HELADA",qwe:"EXPLOSIÓN ARCANA",
+qee:"LLUVIA DE FUEGO",wwe:"TORMENTA",
+wee:"RAYO ARCANO",qww:"PRISMA MÁGICO"
+};
+let name=names[combo]||"DESCARGA MÁGICA";
+let damage=combo==="qwe"?95:combo==="qqq"?45:combo==="www"?65:55;
+let range=combo==="qwe"?230:175;
+enemies.forEach(a=>{
+if(a.hp>0&&Math.hypot(a.x-player.x,a.y-player.y)<range)a.hp-=damage;
+});
+effects.push({x:player.x,y:player.y,r:range,life:35,color:"#c4a4ff"});
+showMessage(name+" · "+combo.toUpperCase());
+}
+
+function useAbility(key){
+if(!player||finished||player.cooldowns?.[key]>0)return;
+if(player.name==="INVOKER"){
+showMessage("INVOKER: pulsa tres veces Q, W o E para combinar hechizos.");
+return;
+}
+if(!player.cooldowns)player.cooldowns={q:0,w:0,e:0};
+let cost=key==="q"?20:key==="w"?30:40;
+if(player.mana<cost){showMessage("¡Maná insuficiente!");return;}
+player.mana-=cost;
+let range=key==="q"?150:key==="w"?200:115;
+let damage=player.damage*(key==="e"?3:key==="w"?1.8:1.5);
+let color=player.color;
+if(player.name==="LONE"&&key==="w"){
+player.hp=Math.min(player.maxHp,player.hp+45);
+color="#8955cf";
+}else if(player.name==="SPIDER"&&key==="e"){
+let nearest=enemies.filter(a=>a.hp>0).sort((a,b)=>distance(a,player)-distance(b,player))[0];
+if(nearest){
+player.x+=(nearest.x-player.x)*.55;
+player.y+=(nearest.y-player.y)*.55;
+nearest.hp-=damage;
+}
+color="#e8e8e8";
 }else{
 enemies.forEach(a=>{
-if(a.hp>0&&Math.hypot(a.x-p.x,a.y-p.y)<range)a.hp-=damage;
+if(a.hp>0&&distance(a,player)<range)a.hp-=damage;
 });
-effects.push({x:p.x,y:p.y,r:range,life:30,color:p.name==="LONE"?"#8d55ff":p.color});
 }
-cooldown[k]=k==="q"?180:k==="w"?300:360;
+effects.push({x:player.x,y:player.y,r:range,life:35,color});
+player.cooldowns[key]=key==="q"?2.5:key==="w"?5:8;
+showMessage(player.name+" usa "+key.toUpperCase()+"!");
+}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+
+function basicAttack(){
+if(!player||finished||attackTimer>0)return;
+attackTimer=.45;
+let nearest=enemies.filter(a=>a.hp>0).sort((a,b)=>distance(a,player)-distance(b,player))[0];
+if(!nearest||distance(nearest,player)>260)return;
+let damage=player.damage;
+if(player.name==="SNIPER")damage*=1.8;
+if(player.name==="JUANAVENT")damage*=1.5;
+nearest.hp-=damage;
+shots.push({x:player.x,y:player.y,tx:nearest.x,ty:nearest.y,life:15,color:player.name==="JUANAVENT"?"#ff2525":player.color});
+if(nearest.hp<=0)defeatEnemy(nearest);
+}
+function defeatEnemy(a){
+if(a.rewarded)return;
+a.rewarded=true;kills++;gold+=25;gainXP(35);
+}
+function gainXP(amount){
+xp+=amount;
+while(xp>=nextXP){
+xp-=nextXP;level++;nextXP=Math.floor(nextXP*1.35);
+player.level=level;player.maxHp+=12;player.hp=Math.min(player.maxHp,player.hp+30);
+player.damage+=3;player.maxMana+=10;player.mana=player.maxMana;
+showMessage("¡SUBISTE AL NIVEL "+level+"!");
+}
 }
 
-function unit(a,color,label){
-let x=a.x,y=a.y;
-shadow(x,y,23);
-
-if(label==="LONE"){
-circle(x,y,22,"#030307");
-circle(x,y-4,15,"#11111e");
-circle(x-6,y-5,3,"#a16aff");
-circle(x+6,y-5,3,"#a16aff");
-g.strokeStyle="#4b2879";g.lineWidth=3;
-g.beginPath();g.arc(x,y,25,0,Math.PI*2);g.stroke();
-}else if(label==="SPIDER"){
-circle(x,y,20,"#174d9b");
-circle(x,y-5,15,"#d92d35");
-g.fillStyle="white";g.fillRect(x-10,y-8,8,4);g.fillRect(x+2,y-8,8,4);
-g.strokeStyle="#111";g.lineWidth=1;
-for(let i=-1;i<=1;i++){
-g.beginPath();g.moveTo(x,y-18);g.lineTo(x+i*15,y+17);g.stroke();
-}
-}else{
-circle(x,y,19,"#202722");
-circle(x,y-2,16,color);
-circle(x,y-13,8,"#e2bd91");
-g.fillStyle="#c7c8b7";g.fillRect(x-10,y-10,20,16);
-}
-g.fillStyle="#302e28";g.fillRect(x-24,y-36,48,7);
-g.fillStyle=a===p?"#62db72":"#e54e42";
-g.fillRect(x-23,y-35,46*Math.max(0,a.hp)/(a.max||70),5);
-g.font="bold 13px Arial";g.textAlign="center";g.fillStyle="white";
-g.fillText(label,x,y+34);
-}
-
-function drawMinimap(){
-let x=825,y=15,w=155,h=90;
-g.fillStyle="rgba(0,0,0,.75)";g.fillRect(x,y,w,h);
-g.strokeStyle="#c5b17d";g.strokeRect(x,y,w,h);
-g.fillStyle="#408fa2";g.fillRect(x+w*.455,y,14,h);
-if(p){circle(x+p.x/1000*w,y+p.y/600*h,4,"#5cff8b");}
-enemies.forEach(a=>{if(a.hp>0)circle(x+a.x/1000*w,y+a.y/600*h,3,"#ff4c4c")});
-minions.forEach(a=>{if(a.hp>0)circle(x+a.x/1000*w,y+a.y/600*h,2,a.team==="blue"?"#54cfff":"#ff7777")});
-}
-
-function toggleShop(){
-shop=!shop;document.getElementById("shop").style.display=shop?"block":"none";
-}
 function buy(type){
-if(!p||gold<50){info.textContent="Necesitas 50 de oro";return;}
+if(!player||gold<50){showMessage("Necesitas 50 de oro.");return;}
 gold-=50;
-if(type==="damage")p.damage+=10;
-if(type==="health"){p.max+=40;p.hp+=40;}
-if(type==="speed")p.speed+=.5;
+if(type==="sword"){player.damage+=10;inventory.push("⚔️ Espada");}
+if(type==="armor"){player.maxHp+=40;player.hp+=40;inventory.push("🛡️ Armadura");}
+if(type==="boots"){player.speed+=.35;inventory.push("👟 Botas");}
+if(type==="potion"){player.hp=Math.min(player.maxHp,player.hp+50);inventory.push("❤️ Poción");}
+updateHUD();
 }
-function loop(){
-t++;map();
+function toggleShop(){
+let s=document.getElementById("shop");
+s.style.display=s.style.display==="block"?"none":"block";
+}
+function showMessage(message){
+document.getElementById("stats").textContent=message;
+}
+function updateHUD(){
+if(!player)return;
+let combo=player.name==="INVOKER"?" | Combo: "+invokerCombo.join("").toUpperCase():"";
+document.getElementById("stats").textContent=
+player.name+" | Nivel "+level+" | Vida "+Math.ceil(player.hp)+"/"+player.maxHp+
+" | Maná "+Math.ceil(player.mana)+"/"+player.maxMana+
+" | Oro "+gold+" | EXP "+xp+"/"+nextXP+
+" | Tiempo "+formatTime(elapsed)+combo;
+document.getElementById("inventory").textContent=
+"INVENTARIO: "+(inventory.length?inventory.join(" · "):"Vacío");
+}
+function formatTime(seconds){
+let left=Math.max(0,600-Math.floor(seconds));
+return Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+}
 
-if(p&&!over){
-let dx=(keys.d?1:0)-(keys.a?1:0);
-let dy=(keys.s?1:0)-(keys.w?1:0);
-if(dx||dy){
-target=null;p.tx=null;
-let d=Math.hypot(dx,dy);p.x+=dx/d*p.speed;p.y+=dy/d*p.speed;
-}else if(target&&target.hp>0){
-let d=Math.hypot(target.x-p.x,target.y-p.y);
-if(d>42)move(p,target.x,target.y,p.speed);
-else if(attack<=0){target.hp-=p.damage;attack=30;gold+=1;}
-}else if(p.tx!=null){
-if(Math.hypot(p.tx-p.x,p.ty-p.y)>4)move(p,p.tx,p.ty,p.speed);
-else p.tx=null;
+function update(dt){
+if(!running||finished)return;
+elapsed+=dt;
+weatherTimer+=dt;
+if(weatherTimer>=300){
+weatherTimer=0;
+let types=["Lluvioso","Nublado","Tormenta","Soleado"];
+weather=types[(types.indexOf(weather)+1)%types.length];
+effects.push({x:player.x,y:player.y,r:280,life:50,color:"#a7d9e8"});
 }
-p.x=Math.max(20,Math.min(980,p.x));p.y=Math.max(40,Math.min(570,p.y));
+if(elapsed>=600){endGame(true);return;}
+
+if(!player.cooldowns)player.cooldowns={q:0,w:0,e:0};
+for(let k in player.cooldowns)player.cooldowns[k]=Math.max(0,player.cooldowns[k]-dt);
+attackTimer=Math.max(0,attackTimer-dt);
+
+let dx=0,dy=0;
+if(keys.a||keys.arrowleft)dx--;
+if(keys.d||keys.arrowright)dx++;
+if(keys.w||keys.arrowup)dy--;
+if(keys.s||keys.arrowdown)dy++;
+if(dx||dy){
+let l=Math.hypot(dx,dy);dx/=l;dy/=l;
+player.x+=dx*player.speed*60*dt;
+player.y+=dy*player.speed*60*dt;
+player.destX=null;target=null;
+player.walk+=dt*12;
+player.face=dx<0?-1:dx>0?1:player.face;
+}else if(target&&target.hp>0){
+if(distance(target,player)>48){
+let l=distance(target,player);
+player.x+=(target.x-player.x)/l*player.speed*60*dt;
+player.y+=(target.y-player.y)/l*player.speed*60*dt;
+}else basicAttack();
+}else if(player.destX!=null){
+let d=Math.hypot(player.destX-player.x,player.destY-player.y);
+if(d>5){
+player.x+=(player.destX-player.x)/d*player.speed*60*dt;
+player.y+=(player.destY-player.y)/d*player.speed*60*dt;
+player.walk+=dt*12;
+}else player.destX=null;
+}
+player.x=Math.max(35,Math.min(WORLD.w-35,player.x));
+player.y=Math.max(70,Math.min(WORLD.h-40,player.y));
 
 enemies.forEach(a=>{
 if(a.hp<=0)return;
-let d=Math.hypot(a.x-p.x,a.y-p.y);
-if(d<170&&d>35)move(a,p.x,p.y,1);
-if(d<=35&&a.hit<=0){p.hp-=3;a.hit=45;}
-if(a.hit>0)a.hit--;
+let d=distance(a,player);
+if(d<270&&d>36){
+a.x+=(player.x-a.x)/d*a.speed*60*dt;
+a.y+=(player.y-a.y)/d*a.speed*60*dt;
+}
+if(d<39&&a.hit<=0){
+player.hp-=8;a.hit=1.1;
+}
+a.hit=Math.max(0,a.hit-dt);
+if(a.hp<=0)defeatEnemy(a);
 });
 
 minions.forEach(a=>{
 if(a.hp<=0)return;
 let direction=a.team==="blue"?1:-1;
-let foe=minions.find(b=>b.hp>0&&b.team!==a.team&&Math.abs(b.x-a.x)<55);
+let foe=minions.find(b=>b.hp>0&&b.team!==a.team&&distance(a,b)<65);
 if(foe){
-if(a.hit<=0){foe.hp-=8;a.hit=50;}
-}else{
-a.x+=direction*.5;
-let tower=a.team==="blue"?towers[1]:towers[0];
-if(Math.abs(a.x-tower.x)<45&&a.hit<=0){tower.hp-=3;a.hit=50;}
-}
-if(a.hit>0)a.hit--;
+if(a.hit<=0){foe.hp-=12;a.hit=.9;}
+}else a.x+=direction*30*dt;
+a.hit=Math.max(0,a.hit-dt);
 });
 
-if(t%500===0){
-minions.push({x:150,y:270,hp:70,max:70,team:"blue",hit:0});
-minions.push({x:850,y:330,hp:70,max:70,team:"red",hit:0});
+spawnTimer+=dt;
+if(spawnTimer>=25){
+spawnTimer=0;spawnEnemy();
+minions.push(makeMinion(220,WORLD.h/2,"blue"));
+minions.push(makeMinion(WORLD.w-220,WORLD.h/2,"red"));
 }
-if(t%800===0){
-enemies.push({x:850,y:200+Math.random()*200,hp:90,max:90,damage:7,hit:0});
-}
-if(p.hp<=0){over=true;info.textContent="DERROTA";}
-if(towers[1].hp<=0){over=true;info.textContent="¡VICTORIA!";}
-}
+player.mana=Math.min(player.maxMana,player.mana+3*dt);
+if(player.hp<=0){endGame(false);return;}
 
-if(attack>0)attack--;
-for(let k in cooldown)if(cooldown[k]>0)cooldown[k]--;
-
-enemies.filter(a=>a.hp>0).forEach(a=>unit(a,"#b94736","Enemigo"));
-minions.filter(a=>a.hp>0).forEach(a=>unit(a,a.team==="blue"?"#4ba9e8":"#df554b","Soldado"));
-if(p){
-unit(p,p.color,p.name);
-if(!over){
-info.textContent=p.name+" | Vida: "+Math.max(0,Math.floor(p.hp))+"/"+p.max+
-" | Daño: "+p.damage+" | Oro: "+gold+
-" | Q "+Math.ceil(cooldown.q/60)+"s W "+Math.ceil(cooldown.w/60)+"s E "+Math.ceil(cooldown.e/60)+"s";
-}
-}
-towers.forEach(a=>{
-g.fillStyle=a.team==="blue"?"#63c8ff":"#ff6554";
-g.fillRect(a.x-30,a.y-85,60,6);
-g.fillStyle="#222";g.fillRect(a.x-29,a.y-84,58,4);
-g.fillStyle="#5cdb72";g.fillRect(a.x-29,a.y-84,58*Math.max(0,a.hp)/a.max,4);
-});
-
-effects.forEach(a=>{
-g.globalAlpha=Math.max(0,a.life/30);
-g.strokeStyle=a.color;g.lineWidth=4;
-g.beginPath();g.arc(a.x,a.y,a.r*(1-a.life/40),0,Math.PI*2);g.stroke();
-g.globalAlpha=1;a.life--;
-});
+camera.x=Math.max(0,Math.min(WORLD.w-canvas.width,player.x-canvas.width/2));
+camera.y=Math.max(0,Math.min(WORLD.h-canvas.height,player.y-canvas.height/2));
+shots.forEach(a=>a.life--);
+shots=shots.filter(a=>a.life>0);
+effects.forEach(a=>a.life--);
 effects=effects.filter(a=>a.life>0);
-drawMinimap();
-requestAnimationFrame(loop);
+updateHUD();
 }
-loop();
+
+function drawTree(a){
+ctx.fillStyle="rgba(0,0,0,.2)";
+ctx.beginPath();ctx.ellipse(a.x+5,a.y+12,a.s*.8,a.s*.35,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#67462d";ctx.fillRect(a.x-4,a.y-4,8,22);
+ctx.fillStyle="#183b27";ctx.beginPath();ctx.arc(a.x,a.y-13,a.s,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#285638";ctx.beginPath();ctx.arc(a.x-5,a.y-18,a.s*.65,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#376a40";ctx.beginPath();ctx.arc(a.x+5,a.y-20,a.s*.45,0,Math.PI*2);ctx.fill();
+}
+function drawMap(){
+ctx.fillStyle=weather==="Lluvioso"?"#38533e":weather==="Tormenta"?"#293c38":weather==="Nublado"?"#456047":"#42683e";
+ctx.fillRect(0,0,WORLD.w,WORLD.h);
+ctx.fillStyle="#796c50";ctx.fillRect(0,WORLD.h/2-85,WORLD.w,170);
+ctx.fillStyle="#a08a60";ctx.fillRect(0,WORLD.h/2-75,WORLD.w,150);
+ctx.fillStyle="#326878";ctx.fillRect(WORLD.w/2-65,0,130,WORLD.h);
+for(let i=0;i<40;i++){
+let y=(i*37+elapsed*25)%WORLD.h;
+ctx.strokeStyle="rgba(180,230,240,.3)";
+ctx.beginPath();ctx.moveTo(WORLD.w/2-55,y);ctx.lineTo(WORLD.w/2+55,y);ctx.stroke();
+}
+ctx.fillStyle="#624d32";ctx.fillRect(WORLD.w/2-95,WORLD.h/2-85,190,170);
+for(let i=0;i<19;i++){
+ctx.fillStyle=i%2?"#a58a5d":"#806b48";
+ctx.fillRect(WORLD.w/2-90+i*10,WORLD.h/2-80,7,160);
+}
+trees.forEach(a=>drawTree(a));
+rocks.forEach(a=>{
+ctx.fillStyle="#777d70";ctx.beginPath();ctx.ellipse(a.x,a.y,a.s,a.s*.7,0,0,Math.PI*2);ctx.fill();
+});
+}
+function drawTower(x,y,color){
+ctx.fillStyle="#3a3931";ctx.fillRect(x-24,y-45,48,55);
+ctx.fillStyle="#888d80";ctx.fillRect(x-20,y-60,40,58);
+ctx.fillStyle="#aaa994";ctx.fillRect(x-27,y-66,54,12);
+ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-62,9,0,Math.PI*2);ctx.fill();
+}
+function drawCharacter(a,name,color,isPlayer){
+let x=a.x,y=a.y,walking=isPlayer&&Math.abs(player.walk%6-3)>1;
+ctx.fillStyle="rgba(0,0,0,.3)";
+ctx.beginPath();ctx.ellipse(x+3,y+8,22,10,0,0,Math.PI*2);ctx.fill();
+let swing=walking?Math.sin(player.walk)*5:0;
+// Piernas
+ctx.strokeStyle="#252525";ctx.lineWidth=7;ctx.lineCap="round";
+ctx.beginPath();ctx.moveTo(x-6,y+9);ctx.lineTo(x-8+swing,y+25);ctx.stroke();
+ctx.beginPath();ctx.moveTo(x+6,y+9);ctx.lineTo(x+8-swing,y+25);ctx.stroke();
+// Torso
+ctx.fillStyle=color;
+ctx.fillRect(x-12,y-12,24,25);
+ctx.fillStyle="#292b2a";ctx.fillRect(x-12,y+7,24,6);
+// Brazos
+ctx.strokeStyle=color;ctx.lineWidth=6;
+ctx.beginPath();ctx.moveTo(x-10,y-7);ctx.lineTo(x-17,y+5+swing);ctx.stroke();
+ctx.beginPath();ctx.moveTo(x+10,y-7);ctx.lineTo(x+17,y+5-swing);ctx.stroke();
+// Cabeza
+ctx.fillStyle=name==="LONE"?"#09090e":name==="SPIDER"?"#c9232c":"#d6a77d";
+ctx.beginPath();ctx.arc(x,y-22,11,0,Math.PI*2);ctx.fill();
+if(name==="LONE"){
+ctx.fillStyle="#a26aff";ctx.fillRect(x-7,y-25,4,3);ctx.fillRect(x+3,y-25,4,3);
+}else if(name==="SPIDER"){
+ctx.fillStyle="white";ctx.fillRect(x-8,y-25,6,3);ctx.fillRect(x+2,y-25,6,3);
+}else{
+ctx.fillStyle="#282522";ctx.fillRect(x-10,y-32,20,5);
+}
+if(name==="JUANAVENT"){
+ctx.strokeStyle="#ff7777";ctx.lineWidth=2;
+ctx.beginPath();ctx.arc(x,y-22,13,0,Math.PI*2);ctx.stroke();
+}
+ctx.fillStyle="black";ctx.fillRect(x-22,y-43,44,5);
+ctx.fillStyle=isPlayer?"#5ee17a":"#ed554b";
+ctx.fillRect(x-21,y-42,42*Math.max(0,a.hp)/(a.maxHp||100),3);
+ctx.font="12px Arial";ctx.textAlign="center";ctx.fillStyle="white";
+ctx.fillText(name,x,y+40);
+}
+function drawMinimap(){
+let x=830,y=15,w=150,h=90;
+ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(x,y,w,h);
+ctx.strokeStyle="#d1bb83";ctx.strokeRect(x,y,w,h);
+ctx.fillStyle="#326878";ctx.fillRect(x+w/2-5,y,10,h);
+ctx.fillStyle="#58e58b";
+ctx.beginPath();ctx.arc(x+player.x/WORLD.w*w,y+player.y/WORLD.h*h,4,0,Math.PI*2);ctx.fill();
+enemies.forEach(a=>{
+if(a.hp>0){ctx.fillStyle="#ff554b";ctx.fillRect(x+a.x/WORLD.w*w-2,y+a.y/WORLD.h*h-2,4,4);}
+});
+}
+function drawWeather(){
+if(weather==="Lluvioso"||weather==="Tormenta"){
+ctx.strokeStyle="rgba(180,210,235,.45)";
+for(let i=0;i<70;i++){
+let x=(i*83+elapsed*100)%canvas.width;
+let y=(i*47+elapsed*180)%canvas.height;
+ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+13);ctx.stroke();
+}
+}
+if(weather==="Nublado"||weather==="Tormenta"){
+ctx.fillStyle="rgba(25,30,40,.16)";ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+ctx.fillStyle="white";ctx.font="bold 14px Arial";ctx.textAlign="left";
+ctx.fillText("CLIMA: "+weather,15,25);
+}
+function draw(){
+if(!player)return;
+ctx.save();
+ctx.translate(-camera.x,-camera.y);
+drawMap();
+drawTower(80,WORLD.h/2,"#5abfff");
+drawTower(WORLD.w-80,WORLD.h/2,"#ff6554");
+enemies.forEach(a=>{if(a.hp>0)drawCharacter(a,"Enemigo","#9f4d43",false)});
+minions.forEach(a=>{if(a.hp>0)drawCharacter(a,"Soldado",a.team==="blue"?"#438fce":"#bb504b",false)});
+shots.forEach(a=>{
+ctx.strokeStyle=a.color;ctx.lineWidth=5;
+ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.tx,a.ty);ctx.stroke();
+});
+effects.forEach(a=>{
+ctx.globalAlpha=Math.max(0,a.life/35);
+ctx.strokeStyle=a.color;ctx.lineWidth=4;
+ctx.beginPath();ctx.arc(a.x,a.y,a.r*(1-a.life/45),0,Math.PI*2);ctx.stroke();
+ctx.globalAlpha=1;
+});
+drawCharacter(player,player.name,player.color,true);
+ctx.restore();
+drawMinimap();
+drawWeather();
+}
+
+function endGame(victory){
+finished=true;running=false;
+document.getElementById("result").style.display="block";
+document.getElementById("resultTitle").textContent=victory?"¡VICTORIA!":"DERROTA";
+document.getElementById("resultText").textContent=
+"Heroe: "+player.name+" · Nivel: "+level+" · Bajas: "+kills+" · Oro: "+gold+
+(victory?" · ¡Has sobrevivido los 10 minutos!":" · ¡Inténtalo de nuevo!");
+}
+function loop(now){
+if(!running||finished)return;
+let dt=Math.min((now-lastTime)/1000,.04);
+lastTime=now;
+update(dt);
+draw();
+if(running&&!finished)requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
